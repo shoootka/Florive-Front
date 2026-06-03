@@ -1,25 +1,30 @@
-import type { Flower } from "../data/flower";
 import ProductCard from "./Product card1";
+import type { Product } from "../Pages/Catalog";
 
 interface Props {
-  products: Flower[];
+  products: Product[];
   cartIds: number[];
   onAddToCart: (id: number) => void;
   onRemoveFromCart: (id: number) => void;
 }
 
-function ProductList({ products, cartIds, onAddToCart, onRemoveFromCart }: Props) {
+function ProductList({
+  products,
+  cartIds,
+  onAddToCart,
+  onRemoveFromCart,
+}: Props) {
   if (products.length === 0) {
-    return <p className="counter">Ничего не найдено</p>;
+    return <p>Ничего не найдено</p>;
   }
 
   return (
     <div className="grid">
-      {products.map((flower) => (
+      {products.map((product) => (
         <ProductCard
-          key={flower.id}
-          product={flower}
-          inCart={cartIds.includes(flower.id)}
+          key={product.id}
+          product={product}
+          inCart={cartIds.includes(product.id)}
           onAddToCart={onAddToCart}
           onRemoveFromCart={onRemoveFromCart}
         />
