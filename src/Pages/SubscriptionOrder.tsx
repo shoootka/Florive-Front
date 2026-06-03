@@ -91,6 +91,8 @@ function SubscriptionOrder() {
       return;
     }
 
+    console.log("USER:", user);
+    
     const order = {
       userId: user?.id,
       subscriptionPlanId: subscription.id,
@@ -105,12 +107,14 @@ function SubscriptionOrder() {
       status: "New",
     };
 
+    const token = localStorage.getItem("token");
+
     const res = await fetch(`${API}/SubscriptionOrder`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-      credentials: "include",
       body: JSON.stringify(order),
     });
 

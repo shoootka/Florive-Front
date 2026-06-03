@@ -1,48 +1,192 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { flowers } from '../data/flower';
-import { useCart } from '../data/CartContext';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../data/AuthContext";
+
+const API = "https://localhost:7161/api";
+
+type CartItem = {
+  id: number;
+  userId: number;
+  productId: number;
+  quantity: number;
+};
+
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+  image: string;
+};
+
+type CartProduct = CartItem & {
+  product?: Product;
+};
 
 function Order() {
-  const { cart, setCart } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    address: '',
-    comment: '',
-    card: ''
-  });
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const cartProducts = cart.map((item: {id: number, qty: number}) => {
-    const product = flowers.find(f => f.id === item.id);
-    return product ? { ...product, qty: item.qty } : null;
-  }).filter(Boolean) as (typeof flowers[0] & {qty: number})[];
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    comment: "",
+    card: "",
+  });
 
-  const total = cartProducts.reduce((sum: number, p) => sum + p.price * p.qty, 0);
+  const token = localStorage.getItem("token");
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  useEffect(() => {
+    if (!user || !token) {
+      setLoading(false);
+      return;
+    }
+
+    Promise.all([
+      fetch(`${API}/Cart/user/${user.id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }).then((r) => r.json()),
+
+      fetch(`${API}/Product`).then((r) => r.json()),
+    ])
+      .then(([cartData, productData]) => {
+        setCart(cartData?.data ?? []);
+        setProducts(productData?.data ?? []);
+      })
+      .catch((err) => {
+        console.log("ORDER LOAD ERROR:", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [user]);
+
+  const cartProducts: CartProduct[] = cart.map((item) => ({
+    ...item,
+    product: products.find((p) => p.id === item.productId),
+  }));
+
+  const total = cartProducts.reduce(
+    (sum, item) => sum + (item.product?.price ?? 0) * item.quantity,
+    0
+  );
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Здесь можно добавить логику отправки заказа на сервер
-    console.log('Заказ оформлен:', { products: cartProducts, total, ...formData });
-    setOrderPlaced(true);
-    setCart([]); // Очищаем корзину после оформления
+  const clearCart = async () => {
+    if (!user || !token) return;
+
+    await fetch(`${API}/Cart/clear/${user.id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!user) {
+      alert("Пожалуйста, войдите в аккаунт перед оформлением заказа");
+      return;
+    }
+
+    if (!token) {
+      alert("Токен не найден. Войдите заново.");
+      return;
+    }
+
+    if (cartProducts.length === 0) {
+      alert("Корзина пуста");
+      return;
+    }
+
+    const order = {
+      userId: user.id,
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      address: formData.address,
+      status: "New",
+      totalPrice: total,
+      items: cartProducts.map((item) => ({
+        productId: item.productId,
+        productName: item.product?.name ?? "",
+        quantity: item.quantity,
+        price: item.product?.price ?? 0,
+      })),
+    };
+
+    const res = await fetch(`${API}/Order`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(order),
+    });
+
+    const data = await res.json();
+
+    if (data.isSuccess) {
+      await clearCart();
+      setCart([]);
+      setOrderPlaced(true);
+    } else {
+      console.log("ORDER ERROR:", data);
+      alert(data.message || "Ошибка при оформлении заказа");
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="order-page">
+        <h2>Оформление заказа</h2>
+        <p>Пожалуйста, войдите в аккаунт перед оформлением заказа.</p>
+        <button onClick={() => navigate("/login")}>Войти</button>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="order-page">
+        <h2>Оформление заказа</h2>
+        <p>Загрузка...</p>
+      </div>
+    );
+  }
 
   if (cartProducts.length === 0 && !orderPlaced) {
     return (
       <div className="order-page">
         <h2>Оформление заказа</h2>
+
         <div className="order-success">
           <p>Ваша корзина пуста. Добавьте товары перед оформлением заказа.</p>
-          <button onClick={() => navigate('/catalog')}>Перейти в каталог</button>
+
+          <button onClick={() => navigate("/catalog")}>
+            Перейти в каталог
+          </button>
         </div>
       </div>
     );
@@ -53,8 +197,13 @@ function Order() {
       <div className="order-page">
         <div className="order-success">
           <h2>Заказ оформлен!</h2>
-          <p>Спасибо за заказ! Мы свяжемся с вами в ближайшее время для подтверждения.</p>
-          <button onClick={() => navigate('/')}>Вернуться на главную</button>
+
+          <p>
+            Спасибо за заказ! Мы свяжемся с вами в ближайшее время для
+            подтверждения.
+          </p>
+
+          <button onClick={() => navigate("/")}>Вернуться на главную</button>
         </div>
       </div>
     );
@@ -66,20 +215,31 @@ function Order() {
 
       <div className="order-summary">
         <h3>Ваш заказ:</h3>
+
         <ul className="order-items">
-          {cartProducts.map(item => (
+          {cartProducts.map((item) => (
             <li key={item.id} className="order-item">
-              <img src={item.image} alt={item.name} className="order-item-img" />
+              <img
+                src={item.product?.image}
+                alt={item.product?.name}
+                className="order-item-img"
+              />
+
               <div className="order-item-info">
-                <div className="order-item-name">{item.name}</div>
+                <div className="order-item-name">{item.product?.name}</div>
+
                 <div className="order-item-details">
-                  {item.price} MDL × {item.qty} = {item.price * item.qty} MDL
+                  {item.product?.price} MDL × {item.quantity} ={" "}
+                  {(item.product?.price ?? 0) * item.quantity} MDL
                 </div>
               </div>
             </li>
           ))}
         </ul>
-        <div className="order-total">Итого: <b>{total} MDL</b></div>
+
+        <div className="order-total">
+          Итого: <b>{total} MDL</b>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="order-form">
@@ -141,7 +301,7 @@ function Order() {
             value={formData.comment}
             onChange={handleInputChange}
             rows={1}
-            style={{ resize: 'vertical' }}
+            style={{ resize: "vertical" }}
           />
         </div>
 
@@ -153,11 +313,13 @@ function Order() {
             value={formData.card}
             onChange={handleInputChange}
             rows={1}
-            style={{ resize: 'vertical' }}
+            style={{ resize: "vertical" }}
           />
         </div>
 
-        <button type="submit" className="order-submit">Подтвердить заказ</button>
+        <button type="submit" className="order-submit">
+          Подтвердить заказ
+        </button>
       </form>
     </div>
   );

@@ -3,7 +3,6 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../../data/AuthContext";
 import "./AdminPanel.css";
 
-
 const API = "https://localhost:7161/api";
 
 type ProductDTO = {
@@ -12,6 +11,10 @@ type ProductDTO = {
   price: number;
   category: string;
   image: string;
+  shortDescription?: string;
+  fullDescription?: string;
+  width?: number;
+  height?: number;
 };
 
 type SubscriptionPlanDTO = {
@@ -22,24 +25,35 @@ type SubscriptionPlanDTO = {
   image: string;
 };
 
+function getAuthHeaders() {
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token") ?? ""}`,
+  };
+}
+
 function AdminCatalog() {
   const { user } = useAuth();
 
   const productFormRef = useRef<HTMLFormElement | null>(null);
-  const planFormRef = useRef<HTMLFormElement | null>(null); 
+  const planFormRef = useRef<HTMLFormElement | null>(null);
 
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [plans, setPlans] = useState<SubscriptionPlanDTO[]>([]);
 
-  const [productForm, setProductForm] = useState({
+  const [productForm, setProductForm] = useState<ProductDTO>({
     id: 0,
     name: "",
     price: 0,
     category: "",
     image: "",
+    shortDescription: "",
+    fullDescription: "",
+    width: undefined,
+    height: undefined,
   });
 
-  const [planForm, setPlanForm] = useState({
+  const [planForm, setPlanForm] = useState<SubscriptionPlanDTO>({
     id: 0,
     name: "",
     price: 0,
@@ -55,15 +69,37 @@ function AdminCatalog() {
   const loadProducts = async () => {
     const res = await fetch(`${API}/Product`);
     const data = await res.json();
-
     setProducts(data?.data ?? []);
   };
 
   const loadPlans = async () => {
     const res = await fetch(`${API}/SubscriptionPlan`);
     const data = await res.json();
-
     setPlans(data?.data ?? []);
+  };
+
+  const clearProductForm = () => {
+    setProductForm({
+      id: 0,
+      name: "",
+      price: 0,
+      category: "",
+      image: "",
+      shortDescription: "",
+      fullDescription: "",
+      width: undefined,
+      height: undefined,
+    });
+  };
+
+  const clearPlanForm = () => {
+    setPlanForm({
+      id: 0,
+      name: "",
+      price: 0,
+      description: "",
+      image: "",
+    });
   };
 
   const saveProduct = async (e: React.FormEvent) => {
@@ -75,11 +111,11 @@ function AdminCatalog() {
       ? `${API}/Product/${productForm.id}`
       : `${API}/Product`;
 
+  console.log("TOKEN:", localStorage.getItem("token"));
+
     const res = await fetch(url, {
       method,
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       credentials: "include",
       body: JSON.stringify(productForm),
     });
@@ -88,14 +124,9 @@ function AdminCatalog() {
 
     if (data.isSuccess) {
       await loadProducts();
-
-      setProductForm({
-        id: 0,
-        name: "",
-        price: 0,
-        category: "",
-        image: "",
-      });
+      clearProductForm();
+    } else {
+      alert(data.message || "Ошибка при сохранении товара");
     }
   };
 
@@ -110,9 +141,7 @@ function AdminCatalog() {
 
     const res = await fetch(url, {
       method,
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       credentials: "include",
       body: JSON.stringify(planForm),
     });
@@ -121,20 +150,18 @@ function AdminCatalog() {
 
     if (data.isSuccess) {
       await loadPlans();
-
-      setPlanForm({
-        id: 0,
-        name: "",
-        price: 0,
-        description: "",
-        image: "",
-      });
+      clearPlanForm();
+    } else {
+      alert(data.message || "Ошибка при сохранении подписки");
     }
   };
 
   const deleteProduct = async (id: number) => {
     const res = await fetch(`${API}/Product/${id}`, {
       method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token") ?? ""}`,
+      },
       credentials: "include",
     });
 
@@ -142,12 +169,17 @@ function AdminCatalog() {
 
     if (data.isSuccess) {
       setProducts(products.filter((p) => p.id !== id));
+    } else {
+      alert(data.message || "Ошибка при удалении товара");
     }
   };
 
   const deletePlan = async (id: number) => {
     const res = await fetch(`${API}/SubscriptionPlan/${id}`, {
       method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token") ?? ""}`,
+      },
       credentials: "include",
     });
 
@@ -155,12 +187,12 @@ function AdminCatalog() {
 
     if (data.isSuccess) {
       setPlans(plans.filter((p) => p.id !== id));
+    } else {
+      alert(data.message || "Ошибка при удалении подписки");
     }
   };
 
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
+  if (!user) return <Navigate to="/login" />;
 
   if (user.role.toLowerCase() !== "admin") {
     return <Navigate to="/" />;
@@ -170,8 +202,6 @@ function AdminCatalog() {
     <div className="admin-page">
       <h1>Управление каталогом</h1>
 
-      {/* PRODUCTS */}
-
       <section className="admin-section">
         <h2>Товары</h2>
 
@@ -180,10 +210,7 @@ function AdminCatalog() {
             placeholder="Название"
             value={productForm.name}
             onChange={(e) =>
-              setProductForm({
-                ...productForm,
-                name: e.target.value,
-              })
+              setProductForm({ ...productForm, name: e.target.value })
             }
             required
           />
@@ -193,10 +220,7 @@ function AdminCatalog() {
             placeholder="Цена"
             value={productForm.price}
             onChange={(e) =>
-              setProductForm({
-                ...productForm,
-                price: Number(e.target.value),
-              })
+              setProductForm({ ...productForm, price: Number(e.target.value) })
             }
             required
           />
@@ -205,10 +229,7 @@ function AdminCatalog() {
             placeholder="Категория"
             value={productForm.category}
             onChange={(e) =>
-              setProductForm({
-                ...productForm,
-                category: e.target.value,
-              })
+              setProductForm({ ...productForm, category: e.target.value })
             }
             required
           />
@@ -217,17 +238,66 @@ function AdminCatalog() {
             placeholder="Ссылка на картинку"
             value={productForm.image}
             onChange={(e) =>
-              setProductForm({
-                ...productForm,
-                image: e.target.value,
-              })
+              setProductForm({ ...productForm, image: e.target.value })
             }
             required
+          />
+
+          <input
+            placeholder="Краткое описание"
+            value={productForm.shortDescription ?? ""}
+            onChange={(e) =>
+              setProductForm({
+                ...productForm,
+                shortDescription: e.target.value,
+              })
+            }
+          />
+
+          <input
+            placeholder="Полное описание"
+            value={productForm.fullDescription ?? ""}
+            onChange={(e) =>
+              setProductForm({
+                ...productForm,
+                fullDescription: e.target.value,
+              })
+            }
+          />
+
+          <input
+            type="number"
+            placeholder="Ширина"
+            value={productForm.width ?? ""}
+            onChange={(e) =>
+              setProductForm({
+                ...productForm,
+                width: e.target.value ? Number(e.target.value) : undefined,
+              })
+            }
+          />
+
+          <input
+            type="number"
+            placeholder="Высота"
+            value={productForm.height ?? ""}
+            onChange={(e) =>
+              setProductForm({
+                ...productForm,
+                height: e.target.value ? Number(e.target.value) : undefined,
+              })
+            }
           />
 
           <button type="submit">
             {productForm.id ? "Обновить товар" : "Добавить товар"}
           </button>
+
+          {productForm.id !== 0 && (
+            <button type="button" onClick={clearProductForm}>
+              Отмена
+            </button>
+          )}
         </form>
 
         <div className="admin-grid">
@@ -236,15 +306,24 @@ function AdminCatalog() {
               <img src={product.image} alt={product.name} />
 
               <h3>{product.name}</h3>
-
               <p>{product.price} леев</p>
-
               <p>{product.category}</p>
 
               <div className="admin-buttons">
-                <button
+               <button
                   onClick={() => {
-                    setProductForm(product);
+                    setProductForm({
+                      id: product.id,
+                      name: product.name ?? "",
+                      price: product.price ?? 0,
+                      category: product.category ?? "",
+                      image: product.image ?? "",
+                      shortDescription: product.shortDescription ?? "",
+                      fullDescription: product.fullDescription ?? "",
+                      width: product.width,
+                      height: product.height,
+                    });
+
                     productFormRef.current?.scrollIntoView({
                       behavior: "smooth",
                       block: "center",
@@ -253,12 +332,7 @@ function AdminCatalog() {
                 >
                   Изменить
                 </button>
-
-                <button
-                  onClick={() =>
-                    deleteProduct(product.id)
-                  }
-                >
+                <button onClick={() => deleteProduct(product.id)}>
                   Удалить
                 </button>
               </div>
@@ -266,8 +340,6 @@ function AdminCatalog() {
           ))}
         </div>
       </section>
-
-      {/* SUBSCRIPTIONS */}
 
       <section className="admin-section">
         <h2>Подписки</h2>
@@ -277,10 +349,7 @@ function AdminCatalog() {
             placeholder="Название"
             value={planForm.name}
             onChange={(e) =>
-              setPlanForm({
-                ...planForm,
-                name: e.target.value,
-              })
+              setPlanForm({ ...planForm, name: e.target.value })
             }
             required
           />
@@ -290,42 +359,36 @@ function AdminCatalog() {
             placeholder="Цена"
             value={planForm.price}
             onChange={(e) =>
-              setPlanForm({
-                ...planForm,
-                price: Number(e.target.value),
-              })
+              setPlanForm({ ...planForm, price: Number(e.target.value) })
             }
             required
           />
 
           <input
             placeholder="Описание"
-            value={planForm.description}
+            value={planForm.description ?? ""}
             onChange={(e) =>
-              setPlanForm({
-                ...planForm,
-                description: e.target.value,
-              })
+              setPlanForm({ ...planForm, description: e.target.value })
             }
           />
 
           <input
             placeholder="Ссылка на картинку"
-            value={planForm.image}
+            value={productForm.image}
             onChange={(e) =>
-              setPlanForm({
-                ...planForm,
-                image: e.target.value,
-              })
+              setProductForm({ ...productForm, image: e.target.value })
             }
-            required
           />
 
           <button type="submit">
-            {planForm.id
-              ? "Обновить подписку"
-              : "Добавить подписку"}
+            {planForm.id ? "Обновить подписку" : "Добавить подписку"}
           </button>
+
+          {planForm.id !== 0 && (
+            <button type="button" onClick={clearPlanForm}>
+              Отмена
+            </button>
+          )}
         </form>
 
         <div className="admin-grid">
@@ -334,9 +397,7 @@ function AdminCatalog() {
               <img src={plan.image} alt={plan.name} />
 
               <h3>{plan.name}</h3>
-
               <p>{plan.price} леев</p>
-
               <p>{plan.description}</p>
 
               <div className="admin-buttons">
@@ -359,11 +420,7 @@ function AdminCatalog() {
                   Изменить
                 </button>
 
-                <button
-                  onClick={() =>
-                    deletePlan(plan.id)
-                  }
-                >
+                <button onClick={() => deletePlan(plan.id)}>
                   Удалить
                 </button>
               </div>

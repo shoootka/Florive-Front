@@ -1,56 +1,148 @@
-import { useState, useEffect } from 'react';
-import type { Flower } from '../data/flower';
-import SearchBar from '../Components/Search';
-import Filters from '../Components/Filters';
-import ProductList from '../Components/ProductList';
-import { useCart } from '../data/CartContext';
+import { useEffect, useState } from "react";
+import SearchBar from "../Components/Search";
+import Filters from "../Components/Filters";
+import ProductList from "../Components/ProductList";
+import { useAuth } from "../data/AuthContext";
 
-const API = 'https://localhost:7161/api';
+const API = "https://localhost:7161/api";
+
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+  image: string;
+}
+
+interface CartItem {
+  id: number;
+  userId: number;
+  productId: number;
+  quantity: number;
+}
 
 function Catalog() {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('Все');
-  const [products, setProducts] = useState<Flower[]>([]);
+  const { user } = useAuth();
+
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("Все");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { cart, setCart } = useCart();
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     fetch(`${API}/Product`)
       .then((r) => {
-        if (!r.ok) {
-          throw new Error('Ошибка загрузки товаров');
-        }
+        if (!r.ok) throw new Error("Ошибка загрузки товаров");
         return r.json();
       })
       .then((data) => {
-  console.log(data);//проверочка
-  setProducts(data?.data ?? []);
-})
+        setProducts(data?.data ?? []);
+      })
       .catch(() => {
-        setError('Ошибка загрузки данных');
+        setError("Ошибка загрузки данных");
       })
       .finally(() => {
         setLoading(false);
       });
   }, []);
 
-  const filtered = products.filter((flower) => {
-    const matchSearch = flower.name.toLowerCase().includes(search.toLowerCase());
-    const matchCategory = category === 'Все' || flower.category === category;
-    const notSubscription = flower.category !== 'Подписка';
+  useEffect(() => {
+    if (!user || !token) return;
+
+    fetch(`${API}/Cart/user/${user.id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        setCartItems(data?.data ?? []);
+      })
+      .catch((err) => console.log("CART LOAD ERROR:", err));
+  }, [user, token]);
+
+  const filtered = products.filter((product) => {
+    const matchSearch = product.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchCategory = category === "Все" || product.category === category;
+    const notSubscription = product.category !== "Подписка";
 
     return matchSearch && matchCategory && notSubscription;
   });
 
-  const addToCart = (id: number) => {
-    if (cart.some((item: { id: number; qty: number }) => item.id === id)) return;
-    setCart([...cart, { id, qty: 1 }]);
+  const cartIds = cartItems.map((item) => item.productId);
+
+  const addToCart = async (productId: number) => {
+    if (!user) {
+      alert("Пожалуйста, войдите в аккаунт");
+      return;
+    }
+
+    if (!token) {
+      alert("Токен не найден. Войдите заново.");
+      return;
+    }
+
+    const res = await fetch(`${API}/Cart`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  },
+  body: JSON.stringify({
+    userId: user.id,
+    productId,
+    quantity: 1,
+  }),
+});
+
+const text = await res.text();
+const data = text ? JSON.parse(text) : null;
+
+if (res.ok) {
+  setCartItems((prev) => [
+    ...prev,
+    {
+      id: data?.data?.id ?? 0,
+      userId: user.id,
+      productId,
+      quantity: 1,
+    },
+  ]);
+
+  return;
+}
+
+alert(data?.message || "Ошибка при добавлении в корзину");
   };
 
-  const removeFromCart = (id: number) => {
-    setCart(cart.filter((item: { id: number; qty: number }) => item.id !== id));
+  const removeFromCart = async (productId: number) => {
+    if (!token) return;
+
+    const cartItem = cartItems.find((item) => item.productId === productId);
+
+    if (!cartItem) return;
+
+    const res = await fetch(`${API}/Cart/${cartItem.id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await res.json();
+
+    if (data.isSuccess) {
+      setCartItems((prev) => prev.filter((item) => item.productId !== productId));
+    } else {
+      alert(data.message || "Ошибка при удалении из корзины");
+    }
   };
 
   if (loading) return <p>Загрузка...</p>;
@@ -58,21 +150,20 @@ function Catalog() {
   if (error) return <p>Ошибка: {error}</p>;
 
   return (
-    <div className="catalog-page">
-      <div className="catalog-title">
-      <h2>Наш каталог</h2></div>
-  
+    <main className="catalog-page">
+      <h2 className="catalog-title">Наш каталог</h2>
+
       <SearchBar search={search} setSearch={setSearch} />
 
       <Filters category={category} setCategory={setCategory} />
 
       <ProductList
         products={filtered}
-        cartIds={cart.map((item: { id: number }) => item.id)}
+        cartIds={cartIds}
         onAddToCart={addToCart}
         onRemoveFromCart={removeFromCart}
       />
-    </div>
+    </main>
   );
 }
 
