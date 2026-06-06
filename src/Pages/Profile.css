@@ -65,7 +65,7 @@
   margin: 8px 0;
 }
 
-.logout-btn {
+.nav-btn {
   background: #fd5d82;
   color: #fff;
   border: none;
@@ -76,7 +76,7 @@
   transition: background 0.2s;
 }
 
-.logout-btn:hover {
+.nav-btn:hover {
   background: #f48aa4;
 }
 
