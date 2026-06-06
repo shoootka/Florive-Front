@@ -7,7 +7,7 @@ export interface User {
   id: number;
   username: string;
   email: string;
-  role: "user" | "admin";
+  role: "User" | "Admin" | "user" | "admin";
 }
 
 interface AuthContextType {
@@ -38,16 +38,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     const res = await fetch(`${API}/Auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ email, password }),
     }).then((r) => r.json());
 
     if (!res.isSuccess) return false;
 
-    localStorage.setItem("token", res.token ?? res.Token);
-    localStorage.setItem("user", JSON.stringify(res.data ?? res.Data));
+    const token = res.token ?? res.Token;
+    const userData = res.data ?? res.Data;
 
-    setUser(res.data ?? res.Data);
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(userData));
+
+    setUser(userData);
 
     return true;
   };
@@ -60,7 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) => {
     const res = await fetch(`${API}/Auth/register`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ username, email, password, role }),
     }).then((r) => r.json());
 

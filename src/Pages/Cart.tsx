@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../data/AuthContext";
+import "./Cart.css";
 
 const API = "https://localhost:7161/api";
 

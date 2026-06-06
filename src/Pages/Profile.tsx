@@ -36,18 +36,37 @@ function Profile() {
       </div>
 
     {user.role.toLowerCase() === "admin" && (
-      <button
-        className="admin-btn"
-        onClick={() => navigate("/admin")}
-      >
-       Админ панель
-      </button>
+  <>
+    <button
+      className="admin-btn"
+      onClick={() => navigate("/admin")}
+    >
+      Админ панель
+    </button>
+
+    <button
+      className="admin-btn"
+      onClick={() => navigate("/admin/orders")}
+    >
+      Заказы и подписки клиентов
+    </button>
+  </>
+      
     )}
 
-      <button onClick={logout} className="logout-btn">
+    {user.role.toLowerCase() === "user" && ( 
+    <>
+    <button onClick={() => navigate("/my-orders")} className="nav-btn">
+      Мои заказы
+    </button>
+    </>)}
+
+      <button onClick={logout} className="nav-btn">
         Выйти
       </button>
     </div>
+
+    
   );
 }
 
