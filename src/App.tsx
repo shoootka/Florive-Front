@@ -19,12 +19,14 @@ import AdminPanel from "./Pages/AdminPages/AdminPanel";
 import AdminUsers from "./Pages/AdminPages/AdminUsers";
 import MyOrders from "./Pages/MyOrders";
 import AdminOrders from "./Pages/AdminPages/AdminOrders";
+import SiteMessage from "./SiteMessage";
 
 function App() {
   return (
     <AuthProvider>
       <div className="app-wrapper">
         <Header />
+        <SiteMessage />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalog" element={<Catalog />} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "./Subscriptions.css";
 
 const API = "https://localhost:7161/api";
 

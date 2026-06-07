@@ -27,7 +27,7 @@
 
 html, body {
   font-family: 'Nunito', sans-serif;  
-  background: linear-gradient(90deg, #fc9fb4, #fff5f8);
+  background: linear-gradient(90deg, #fec2d0, #ffffff);
   color: #333;
 }
 
@@ -145,7 +145,7 @@ html, body {
 
 .card img {
   width: 100%;
-  height: 200px;
+  height: 220px;
   object-fit: cover;
   border-radius: 15px;
   margin-bottom: 15px;
@@ -153,6 +153,7 @@ html, body {
 
 .card h3 {
   margin-bottom: 10px;
+  margin-top: 10px;
 }
 
 .card-buttons {
@@ -191,11 +192,11 @@ html, body {
 .footer {
   text-align: center;
   padding: 20px;
-  background: rgba(255, 144, 164, 0.9);
+  background: rgba(252, 151, 171, 0.9);
   color: white;
   margin-top: auto;
 }
-
+  
 .home-hero {
   position: relative;
   width: 100%;
@@ -317,127 +318,36 @@ html, body {
   margin-bottom: 5px;
 }
 
-/* SUBSCRIPTIONS PAGE */
-
-.subscriptions-page {
-  padding: 60px 20px;
-  text-align: center;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 50px 20px 70px;
-}
-
-.subscriptions-top {
-  text-align: center;
-  margin-bottom: 40px;
-  margin-top: 60px;
-}
-
-.subscriptions-title {
-  font-size: 37px;
-  font-weight: 700;
-  color: #444;
-  margin-bottom: 20px;
-}
-
-.subscriptions-hero {
-  font-size: 18px;
-  margin: 0 auto 50px;
-  max-width: 800px;
-  padding: 50px 30px;
-  border-radius: 30px;
-  background: linear-gradient(135deg, #fff, #ffe6ee);
-}
-
-.section-divider {
-  width: 80px;
-  height: 3px;
-  background: #fd5d82;
-  margin: 30px auto 50px;
-  border-radius: 10px;
-}
-
-.subscriptions-text {
-  font-size: 20px;
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 10px;
-}
-
-.subscriptions-accent {
-  font-size: 20px;
-  color: #f24e77;
-  margin-top: 18px;
-  font-weight: 600;
-}
-
-.subscriptions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.subscription-card {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.85);
-  border: 2px solid rgba(244, 138, 164, 0.25);
-  border-radius: 28px;
+.product-card {
+  position: relative;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
   padding: 20px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  transition: 0.4s;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
 }
 
-.subscription-image {
-  width: 220px;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 22px;
-  flex-shrink: 0;
-}
+.product-details {
+  opacity: 0;
+  visibility: hidden;
 
-.subscription-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-
-.subscription-content h3 {
-  font-size: 26px;
-  color: #444;
-  margin-bottom: 12px;
-}
-
-.subscription-description {
-  font-size: 17px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 14px;
-}
-
-.subscription-price {
-  font-size: 28px;
-  font-weight: 700;
-  color: #f48aa4;
-  margin-bottom: 18px;
-}
-
-.subscription-button {
-  padding: 14px 28px;
-  border: none;
-  border-radius: 999px;
-  background: #f48aa4;
-  color: white;
-  font-size: 16px;
-  font-family: 'Nunito', sans-serif;
-  cursor: pointer;
   transition: 0.3s;
+
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  top: 120px;
+
+  background: rgba(255,255,255,0.95);
+  padding: 12px;
+  border-radius: 12px;
 }
 
-.subscription-button:hover {
-  background: #ef6f93;
-  transform: scale(1.04);
+.card:hover .product-details {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* ORDER PAGE STYLES */

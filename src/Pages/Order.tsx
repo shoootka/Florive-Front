@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../data/AuthContext";
+import { notify } from "../data/notify";
 
 const API = "https://localhost:7161/api";
 
@@ -106,17 +107,17 @@ function Order() {
     e.preventDefault();
 
     if (!user) {
-      alert("Пожалуйста, войдите в аккаунт перед оформлением заказа");
+      notify("Пожалуйста, войдите в аккаунт перед оформлением заказа");
       return;
     }
 
     if (!token) {
-      alert("Токен не найден. Войдите заново.");
+      notify("Токен не найден. Войдите заново.");
       return;
     }
 
     if (cartProducts.length === 0) {
-      alert("Корзина пуста");
+      notify("Корзина пуста");
       return;
     }
 
@@ -153,7 +154,7 @@ function Order() {
       setOrderPlaced(true);
     } else {
       console.log("ORDER ERROR:", data);
-      alert(data.message || "Ошибка при оформлении заказа");
+      notify(data.message || "Ошибка при оформлении заказа");
     }
   };
 
@@ -162,7 +163,6 @@ function Order() {
       <div className="order-page">
         <h2>Оформление заказа</h2>
         <p>Пожалуйста, войдите в аккаунт перед оформлением заказа.</p>
-        <button onClick={() => navigate("/login")}>Войти</button>
       </div>
     );
   }

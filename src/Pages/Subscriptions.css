@@ -1,0 +1,154 @@
+.subscriptions-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 120px 24px 60px;
+}
+
+.subscriptions-top {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.subscriptions-title {
+  font-size: 42px;
+  color: #d86b8c;
+  margin-bottom: 20px;
+}
+
+.subscriptions-hero p {
+  max-width: 850px;
+  margin: 10px auto;
+  line-height: 1.7;
+  color: #5d4450;
+  font-size: 26px;
+}
+
+.subscriptions-accent {
+  font-weight: 600;
+  color: #8c5065;
+}
+
+.section-divider {
+  width: 120px;
+  height: 4px;
+  background: #f7a9be;
+  margin: 40px auto;
+  border-radius: 999px;
+}
+
+.subscriptions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+.subscription-card {
+  background: white;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(251, 125, 155, 0.15);
+  transition: 0.25s;
+}
+
+.subscription-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(251, 125, 155, 0.22);
+}
+
+.subscription-image {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.subscription-content {
+  background: #fffafc;
+  border-top: 1px solid #f3d7e1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subscription-content h3 {
+  font-size: 24px;
+  margin: 0;
+  color: #2f1c23;
+}
+
+.subscription-description {
+  color: #4a3a40;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+  min-height: unset;
+}
+
+.subscription-price {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: #c94f78;
+}
+.subscription-button {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 14px;
+  background: linear-gradient(
+    135deg,
+    #fb7d9b,
+    #fd5d82
+  );
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.subscription-button:hover {
+  transform: translateY(-2px);
+}
+
+.subscriptions-hero {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  padding: 35px;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(251, 125, 155, 0.12);
+}
+
+.subscriptions-title {
+  color: #d86b8c;
+  font-size: 40px;
+  margin-bottom: 20px;
+}
+
+.subscriptions-hero p {
+  color: #4f2f3b;
+  line-height: 1.7;
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+
+.subscriptions-accent {
+  color: #8c5065;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .subscriptions-page {
+    padding: 110px 16px 40px;
+  }
+
+  .subscriptions-title {
+    font-size: 32px;
+  }
+
+  .subscription-image {
+    height: 220px;
+  }
+}

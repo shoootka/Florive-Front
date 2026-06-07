@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../data/AuthContext";
 import "./MyOrders.css";
+import { notify } from "../data/notify";
 
 const API = "https://localhost:7161/api";
 
@@ -117,7 +118,7 @@ const filteredSubscriptions = subscriptions.filter((sub) => {
         )
       );
     } else {
-      alert(data.message || "Ошибка при отмене заказа");
+      notify(data.message || "Ошибка при отмене заказа");
     }
   };
 
@@ -147,7 +148,7 @@ const filteredSubscriptions = subscriptions.filter((sub) => {
         )
       );
     } else {
-      alert(data.message || "Ошибка при отмене подписки");
+      notify(data.message || "Ошибка при отмене подписки");
     }
   };
 

@@ -45,15 +45,13 @@ function Header() {
 
         <Link to="/subscriptions">Подписка</Link>
 
-        <Link to="/favorites">Избранное</Link>
-
         <Link to="/cart" className="cart-link">
           Корзина
           {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
         </Link>
 
         <Link to={user ? "/profile" : "/login"}>
-          {user ? "Кабинет" : "Войти"}
+          {user ? "Личный кабинет" : "Войти"}
         </Link>
       </nav>
     </header>

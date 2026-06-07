@@ -3,6 +3,7 @@ import SearchBar from "../Components/Search";
 import Filters from "../Components/Filters";
 import ProductList from "../Components/ProductList";
 import { useAuth } from "../data/AuthContext";
+import { notify } from "../data/notify";
 
 const API = "https://localhost:7161/api";
 
@@ -12,6 +13,7 @@ export interface Product {
   price: number;
   category: string;
   image: string;
+  fullDescription?: string;
 }
 
 interface CartItem {
@@ -80,12 +82,12 @@ function Catalog() {
 
   const addToCart = async (productId: number) => {
     if (!user) {
-      alert("Пожалуйста, войдите в аккаунт");
+      notify("Пожалуйста, войдите в аккаунт");
       return;
     }
 
     if (!token) {
-      alert("Токен не найден. Войдите заново.");
+      notify("Токен не найден. Войдите заново.");
       return;
     }
 
@@ -119,7 +121,7 @@ if (res.ok) {
   return;
 }
 
-alert(data?.message || "Ошибка при добавлении в корзину");
+notify(data?.message || "Ошибка при добавлении в корзину");
   };
 
   const removeFromCart = async (productId: number) => {
@@ -141,13 +143,41 @@ alert(data?.message || "Ошибка при добавлении в корзин
     if (data.isSuccess) {
       setCartItems((prev) => prev.filter((item) => item.productId !== productId));
     } else {
-      alert(data.message || "Ошибка при удалении из корзины");
+      notify(data.message || "Ошибка при удалении из корзины");
     }
   };
 
-  if (loading) return <p>Загрузка...</p>;
+  if (loading)
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "70vh",
+        fontSize: "24px",
+        fontWeight: "bold",
+      }}
+    >
+      Загрузка...
+    </div>
+  );
 
-  if (error) return <p>Ошибка: {error}</p>;
+if (error)
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "70vh",
+        fontSize: "24px",
+        fontWeight: "bold",
+      }}
+    >
+      {error}
+    </div>
+  );
 
   return (
     <main className="catalog-page">

@@ -16,7 +16,7 @@ function AdminPanel() {
 
   return (
     <div className="admin-page">
-      <h1>Админ панель</h1>
+      <h1>Редактирование товаров, подписок и пользователей</h1>
 
       <div className="admin-menu">
 
@@ -41,18 +41,6 @@ function AdminPanel() {
           <p>
             Просмотр зарегистрированных
             пользователей и ролей.
-          </p>
-        </div>
-
-        <div
-          className="admin-menu-card"
-          onClick={() => navigate("/admin/orders")}
-        >
-          <h2>Заказы</h2>
-
-          <p>
-            Управление заказами букетов
-            и подписок.
           </p>
         </div>
 

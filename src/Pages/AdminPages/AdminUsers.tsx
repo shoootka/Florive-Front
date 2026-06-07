@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../data/AuthContext";
+import { notify } from "../../data/notify";
 import "./AdminPanel.css";
 
 const API = "https://localhost:7161/api";
@@ -11,6 +12,7 @@ type UserDTO = {
   email: string;
   password?: string;
   role: string;
+  phone: string;
 };
 
 function AdminUsers() {
@@ -23,23 +25,48 @@ function AdminUsers() {
     email: "",
     password: "",
     role: "user",
+    phone: "",
   });
+
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     loadUsers();
   }, []);
 
   const loadUsers = async () => {
-    const res = await fetch(`${API}/User`, {
-      credentials: "include",
-    });
+    if (!token) {
+      notify("Токен не найден. Войдите заново.");
+      return;
+    }
 
-    const data = await res.json();
-    setUsers(data?.data ?? []);
+    try {
+      const res = await fetch(`${API}/User`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : null;
+
+      if (res.ok) {
+        setUsers(data?.data ?? []);
+      } else {
+        notify(data?.message || "Ошибка загрузки пользователей");
+      }
+    } catch (error) {
+      notify("Ошибка соединения с сервером");
+    }
   };
 
   const saveUser = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!token) {
+      notify("Токен не найден. Войдите заново.");
+      return;
+    }
 
     const method = userForm.id ? "PUT" : "POST";
     const url = userForm.id ? `${API}/User/${userForm.id}` : `${API}/User`;
@@ -49,26 +76,50 @@ function AdminUsers() {
           id: userForm.id,
           username: userForm.username,
           email: userForm.email,
-          role: userForm.role,
+          role: userForm.role.toLowerCase(),
+          phone: userForm.phone,
         }
-      : userForm;
+      : {
+          username: userForm.username,
+          email: userForm.email,
+          password: userForm.password,
+          role: userForm.role.toLowerCase(),
+          phone: userForm.phone,
+        };
 
-    const res = await fetch(url, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(body),
-    });
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
 
-    const data = await res.json();
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : null;
 
-    if (data.isSuccess) {
-      await loadUsers();
-      clearForm();
-    } else {
-      alert(data.message || "Ошибка при сохранении пользователя");
+      if (res.ok && data?.isSuccess !== false) {
+        notify(userForm.id ? "Пользователь обновлён" : "Пользователь добавлен");
+
+        if (userForm.id === user?.id) {
+          localStorage.removeItem("token");
+
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 1000);
+
+          return;
+        }
+
+        await loadUsers();
+        clearForm();
+      } else {
+        notify(data?.message || "Ошибка при сохранении пользователя");
+      }
+    } catch (error) {
+      notify("Ошибка соединения с сервером");
     }
   };
 
@@ -78,7 +129,8 @@ function AdminUsers() {
       username: item.username,
       email: item.email,
       password: "",
-      role: item.role,
+      phone: item.phone || "",
+      role: item.role.toLowerCase(),
     });
 
     window.scrollTo({
@@ -91,17 +143,30 @@ function AdminUsers() {
     const ok = confirm("Удалить пользователя?");
     if (!ok) return;
 
-    const res = await fetch(`${API}/User/${id}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
+    if (!token) {
+      notify("Токен не найден. Войдите заново.");
+      return;
+    }
 
-    const data = await res.json();
+    try {
+      const res = await fetch(`${API}/User/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    if (data.isSuccess) {
-      setUsers(users.filter((u) => u.id !== id));
-    } else {
-      alert(data.message || "Ошибка при удалении пользователя");
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : null;
+
+      if (res.ok && data?.isSuccess !== false) {
+        notify("Пользователь удалён");
+        setUsers((prev) => prev.filter((u) => u.id !== id));
+      } else {
+        notify(data?.message || "Ошибка при удалении пользователя");
+      }
+    } catch (error) {
+      notify("Ошибка соединения с сервером");
     }
   };
 
@@ -112,6 +177,7 @@ function AdminUsers() {
       email: "",
       password: "",
       role: "user",
+      phone: "",
     });
   };
 
@@ -146,6 +212,15 @@ function AdminUsers() {
             value={userForm.email}
             onChange={(e) =>
               setUserForm({ ...userForm, email: e.target.value })
+            }
+            required
+          />
+
+          <input
+            placeholder="Телефон"
+            value={userForm.phone}
+            onChange={(e) =>
+              setUserForm({ ...userForm, phone: e.target.value })
             }
             required
           />
@@ -192,6 +267,7 @@ function AdminUsers() {
             <div className="admin-card" key={item.id}>
               <h3>{item.username}</h3>
               <p>{item.email}</p>
+              <p>{item.phone}</p>
 
               <p>
                 <strong>Роль:</strong>{" "}
@@ -212,4 +288,4 @@ function AdminUsers() {
   );
 }
 
-export default AdminUsers;  
+export default AdminUsers;
