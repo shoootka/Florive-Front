@@ -7,11 +7,14 @@ export interface User {
   id: number;
   username: string;
   email: string;
+  phone?: string;
   role: "User" | "Admin" | "user" | "admin";
+  isActive?: boolean;
 }
 
 interface AuthContextType {
   user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
   login: (email: string, password: string) => Promise<boolean>;
   register: (
     username: string,
@@ -83,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, setUser, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

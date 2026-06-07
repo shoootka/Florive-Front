@@ -42,23 +42,25 @@
   color: white;
   border: none;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 30px;
   cursor: pointer;
 }
 
 .success-btn:hover {
   background: #54a774;
+   transform: translateY(-2px);
 }
 
-.danger-btn {
+.dnger-btn {
   background: #d86b8c;
   color: white;
   border: none;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 30px;
   cursor: pointer;
 }
 
-.danger-btn:hover {
+.dnger-btn:hover {
   background: #c65278;
+  transform: translateY(-2px);
 }

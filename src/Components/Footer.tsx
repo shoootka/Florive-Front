@@ -10,7 +10,7 @@ function Footer() {
         <p>Телефон: {PHONE}</p>
         <p>Email: {EMAIL}</p>
       </div>
-      <p>© 2026 FLORIVÉ. Все права защищены.</p>
+      <p>FLORIVÉ © 2026 | Online Flower Shop</p>
     </footer>
   );
 }

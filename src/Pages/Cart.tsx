@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../data/AuthContext";
 import "./Cart.css";
+import { notify } from "../data/notify";
 
 const API = "https://localhost:7161/api";
 
@@ -97,7 +98,7 @@ function Cart() {
         )
       );
     } else {
-      alert(data.message || "Ошибка при изменении количества");
+      notify(data.message || "Ошибка при изменении количества");
     }
   };
 
@@ -116,7 +117,7 @@ function Cart() {
     if (data.isSuccess) {
       setCart((prev) => prev.filter((item) => item.id !== id));
     } else {
-      alert(data.message || "Ошибка при удалении товара");
+      notify(data.message || "Ошибка при удалении товара");
     }
   };
 

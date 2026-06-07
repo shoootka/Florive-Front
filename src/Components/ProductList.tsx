@@ -15,7 +15,14 @@ function ProductList({
   onRemoveFromCart,
 }: Props) {
   if (products.length === 0) {
-    return <p>Ничего не найдено</p>;
+    return <p style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "10vh",
+        fontSize: "22px",
+        fontWeight: "bold",
+      }}>Ничего не найдено</p>;
   }
 
   return (

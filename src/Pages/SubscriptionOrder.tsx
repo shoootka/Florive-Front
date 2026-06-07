@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./SubscriptionOrder.css";
+import "./Subscriptions.css"
 import { useAuth } from "../data/AuthContext";
+import { notify } from "../data/notify";
 
 const API = "https://localhost:7161/api";
 
@@ -87,7 +89,7 @@ function SubscriptionOrder() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      alert("Пожалуйста, войдите в аккаунт перед оформлением подписки");
+      notify("Пожалуйста, войдите в аккаунт перед оформлением подписки");
       return;
     }
 
@@ -123,22 +125,17 @@ function SubscriptionOrder() {
     if (data.isSuccess) {
       setSuccess(true);
     } else {
-      alert(data.message || "Ошибка при оформлении подписки");
+      notify(data.message || "Ошибка при оформлении подписки");
     }
   };
 
   if (success) {
     return (
-      <div className="subscription-order-page success-page">
+      <div className="subscription-order-page">
         <h2>Подписка оформлена!</h2>
-        <p>Спасибо за оформление подписки. Мы свяжемся с вами для подтверждения.</p>
-
-        <div className="success-buttons">
-          <button onClick={() => navigate("/")}>На главную</button>
-          <button onClick={() => navigate("/subscriptions")}>К подпискам</button>
-        </div>
+        <h3>Спасибо за оформление подписки. Мы свяжемся с вами для подтверждения.</h3>
       </div>
-    );
+    );  
   }
 
   return (

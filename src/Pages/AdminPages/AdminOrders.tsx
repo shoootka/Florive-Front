@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { notify } from "../../data/notify";
 import "./AdminOrders.css";
 
 const API = "https://localhost:7161/api";
@@ -34,28 +35,49 @@ function AdminOrders() {
 
   const token = localStorage.getItem("token");
 
+  const readResponse = async (res: Response) => {
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  };
+
   const loadData = async () => {
+    if (!token) {
+      notify("Токен не найден. Войдите заново.");
+      setLoading(false);
+      return;
+    }
+
     try {
-      const [ordersRes, subsRes] = await Promise.all([
-        fetch(`${API}/Order`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }),
-        fetch(`${API}/SubscriptionOrder`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }),
-      ]);
+      const ordersRes = await fetch(`${API}/Order`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-      const ordersData = await ordersRes.json();
-      const subsData = await subsRes.json();
+      const ordersData = await readResponse(ordersRes);
 
-      setOrders(ordersData.data ?? []);
-      setSubscriptions(subsData.data ?? []);
+      if (ordersRes.ok) {
+        setOrders(ordersData?.data ?? []);
+      } else {
+        notify(ordersData?.message || `Ошибка загрузки заказов: ${ordersRes.status}`);
+      }
+
+      const subsRes = await fetch(`${API}/SubscriptionOrder`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const subsData = await readResponse(subsRes);
+
+      if (subsRes.ok) {
+        setSubscriptions(subsData?.data ?? []);
+      } else {
+        notify(subsData?.message || `Ошибка загрузки подписок: ${subsRes.status}`);
+      }
     } catch (error) {
       console.error(error);
+      notify("Ошибка соединения с сервером");
     } finally {
       setLoading(false);
     }
@@ -69,6 +91,11 @@ function AdminOrders() {
     id: number,
     status: "Delivered" | "Cancelled"
   ) => {
+    if (!token) {
+      notify("Токен не найден. Войдите заново.");
+      return;
+    }
+
     const res = await fetch(`${API}/Order/status/${id}`, {
       method: "PUT",
       headers: {
@@ -78,12 +105,18 @@ function AdminOrders() {
       body: JSON.stringify(status),
     });
 
+    const data = await readResponse(res);
+
     if (res.ok) {
+      notify("Статус заказа обновлён");
+
       setOrders((prev) =>
         prev.map((order) =>
           order.id === id ? { ...order, status } : order
         )
       );
+    } else {
+      notify(data?.message || `Ошибка обновления заказа: ${res.status}`);
     }
   };
 
@@ -91,6 +124,11 @@ function AdminOrders() {
     sub: SubscriptionOrder,
     status: "Cancelled" | "Active"
   ) => {
+    if (!token) {
+      notify("Токен не найден. Войдите заново.");
+      return;
+    }
+
     const res = await fetch(`${API}/SubscriptionOrder/${sub.id}`, {
       method: "PUT",
       headers: {
@@ -103,12 +141,18 @@ function AdminOrders() {
       }),
     });
 
+    const data = await readResponse(res);
+
     if (res.ok) {
+      notify("Статус подписки обновлён");
+
       setSubscriptions((prev) =>
         prev.map((item) =>
           item.id === sub.id ? { ...item, status } : item
         )
       );
+    } else {
+      notify(data?.message || `Ошибка обновления подписки: ${res.status}`);
     }
   };
 
@@ -131,47 +175,26 @@ function AdminOrders() {
           <div className="admin-card" key={order.id}>
             <h3>Заказ #{order.id}</h3>
 
-            <p>
-              <strong>Клиент:</strong> {order.name}
-            </p>
-
-            <p>
-              <strong>Email:</strong> {order.email}
-            </p>
-
-            <p>
-              <strong>Телефон:</strong> {order.phone}
-            </p>
-
-            <p>
-              <strong>Адрес:</strong> {order.address}
-            </p>
-
-            <p>
-              <strong>Сумма:</strong> {order.totalPrice} MDL
-            </p>
-
-            <p>
-              <strong>Статус:</strong> {order.status}
-            </p>
+            <p><strong>Клиент:</strong> {order.name}</p>
+            <p><strong>Email:</strong> {order.email}</p>
+            <p><strong>Телефон:</strong> {order.phone}</p>
+            <p><strong>Адрес:</strong> {order.address}</p>
+            <p><strong>Сумма:</strong> {order.totalPrice} MDL</p>
+            <p><strong>Статус:</strong> {order.status}</p>
 
             <div className="admin-buttons">
               <button
                 className="success-btn"
-                onClick={() =>
-                  updateOrderStatus(order.id, "Delivered")
-                }
+                onClick={() => updateOrderStatus(order.id, "Delivered")}
               >
-                Delivered
+                Доставлено
               </button>
 
               <button
-                className="danger-btn"
-                onClick={() =>
-                  updateOrderStatus(order.id, "Cancelled")
-                }
+                className="dnger-btn"
+                onClick={() => updateOrderStatus(order.id, "Cancelled")}
               >
-                Cancelled
+                Отменено
               </button>
             </div>
           </div>
@@ -185,47 +208,26 @@ function AdminOrders() {
           <div className="admin-card" key={sub.id}>
             <h3>Подписка #{sub.id}</h3>
 
-            <p>
-              <strong>Клиент:</strong> {sub.name}
-            </p>
-
-            <p>
-              <strong>Email:</strong> {sub.email}
-            </p>
-
-            <p>
-              <strong>Телефон:</strong> {sub.phone}
-            </p>
-
-            <p>
-              <strong>Адрес:</strong> {sub.address}
-            </p>
-
-            <p>
-              <strong>Частота:</strong> {sub.frequency}
-            </p>
-
-            <p>
-              <strong>Статус:</strong> {sub.status}
-            </p>
+            <p><strong>Клиент:</strong> {sub.name}</p>
+            <p><strong>Email:</strong> {sub.email}</p>
+            <p><strong>Телефон:</strong> {sub.phone}</p>
+            <p><strong>Адрес:</strong> {sub.address}</p>
+            <p><strong>Частота:</strong> {sub.frequency}</p>
+            <p><strong>Статус:</strong> {sub.status}</p>
 
             <div className="admin-buttons">
               <button
                 className="success-btn"
-                onClick={() =>
-                  updateSubscriptionStatus(sub, "Active")
-                }
+                onClick={() => updateSubscriptionStatus(sub, "Active")}
               >
-                Active
+                Активный заказ
               </button>
 
               <button
-                className="danger-btn"
-                onClick={() =>
-                  updateSubscriptionStatus(sub, "Cancelled")
-                }
+                className="dnger-btn"
+                onClick={() => updateSubscriptionStatus(sub, "Cancelled")}
               >
-                Cancelled
+                Отмененный заказ
               </button>
             </div>
           </div>

@@ -22,7 +22,6 @@ type SubscriptionPlanDTO = {
   name: string;
   price: number;
   description?: string;
-  image: string;
 };
 
 function getAuthHeaders() {
@@ -58,7 +57,6 @@ function AdminCatalog() {
     name: "",
     price: 0,
     description: "",
-    image: "",
   });
 
   useEffect(() => {
@@ -98,7 +96,6 @@ function AdminCatalog() {
       name: "",
       price: 0,
       description: "",
-      image: "",
     });
   };
 
@@ -143,7 +140,10 @@ function AdminCatalog() {
       method,
       headers: getAuthHeaders(),
       credentials: "include",
-      body: JSON.stringify(planForm),
+      body: JSON.stringify({
+        ...planForm,
+        image: "no-image",
+      }),
     });
 
     const data = await res.json();
@@ -372,14 +372,6 @@ function AdminCatalog() {
             }
           />
 
-          <input
-            placeholder="Ссылка на картинку"
-            value={productForm.image}
-            onChange={(e) =>
-              setProductForm({ ...productForm, image: e.target.value })
-            }
-          />
-
           <button type="submit">
             {planForm.id ? "Обновить подписку" : "Добавить подписку"}
           </button>
@@ -394,7 +386,6 @@ function AdminCatalog() {
         <div className="admin-grid">
           {plans.map((plan) => (
             <div className="admin-card" key={plan.id}>
-              <img src={plan.image} alt={plan.name} />
 
               <h3>{plan.name}</h3>
               <p>{plan.price} леев</p>
@@ -408,7 +399,6 @@ function AdminCatalog() {
                       name: plan.name,
                       price: plan.price,
                       description: plan.description ?? "",
-                      image: plan.image,
                     });
 
                     planFormRef.current?.scrollIntoView({
