@@ -7,7 +7,6 @@ import Footer from './Components/Footer'
 import './App.css'
 import Subscriptions from './Pages/Subscriptions'
 import Cart from './Pages/Cart'
-// import Fav from './Pages/Fav'
 import Order from './Pages/Order'
 import { AuthProvider } from './data/AuthContext'
 import AdminGuard from './Components/AdminGuard'
@@ -31,7 +30,6 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/catalog" element={<Catalog />} />
             <Route path="/subscriptions" element={<Subscriptions />} />
-            {/* <Route path="/favorites" element={<Fav />} /> */}
             <Route path="/cart" element={<Cart />} />
             <Route path="/order" element={<Order />} />
             <Route path="/profile" element={<Profile />} />

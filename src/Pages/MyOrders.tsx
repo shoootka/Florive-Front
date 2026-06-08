@@ -60,7 +60,7 @@ function MyOrders() {
         fetch(`${API}/Order/user/${user.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch(`${API}/SubscriptionOrder`, {
+        fetch(`${API}/SubscriptionOrder/user/${user.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
