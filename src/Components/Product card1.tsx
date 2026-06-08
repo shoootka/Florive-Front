@@ -33,7 +33,6 @@ function ProductCard({
 
 
       <div className="card-buttons">
-        <button type="button">♡ В избранное</button>
 
         <button
           type="button"
